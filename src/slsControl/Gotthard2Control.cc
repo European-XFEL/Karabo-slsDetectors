@@ -211,6 +211,35 @@ namespace karabo {
               .allowedStates(State::ON)
               .commit();
 
+        NODE_ELEMENT(expected).key("mlvdsStatus").displayedName("MLVDS Status").expertAccess().commit();
+
+        VECTOR_UINT8_ELEMENT(expected)
+              .key("mlvdsStatus.crcErrorCounter")
+              .displayedName("CRC Error Counter")
+              .description("Current status of the P_O_CRC_ERR_CNT signal.")
+              .readOnly()
+              .expertAccess()
+              .defaultValue({})
+              .commit();
+
+        VECTOR_BOOL_ELEMENT(expected)
+              .key("mlvdsStatus.crcError")
+              .displayedName("CRC Error")
+              .description("Current status of the P_O_CRC_ERROR signal.")
+              .readOnly()
+              .expertAccess()
+              .defaultValue({})
+              .commit();
+
+        VECTOR_BOOL_ELEMENT(expected)
+              .key("mlvdsStatus.mts")
+              .displayedName("MLVDS Timing Synch (MTS)")
+              .description("Current status of the P_O_TIMING_SYNCH signal.")
+              .readOnly()
+              .expertAccess()
+              .defaultValue({})
+              .commit();
+
         SLOT_ELEMENT(expected)
               .key("mlvdsReset")
               .displayedName("MLVDS Core Synchronous Reset")
@@ -238,7 +267,7 @@ namespace karabo {
 
     void Gotthard2Control::mlvdsReset() {
         // Activate MLVDS core synchronous reset for 10 ms
-        const int value = 1 << 31;
+        const unsigned int value = 1 << 31;
         m_SLS->writeRegister(0x40, value, false, m_positions);
 
         std::this_thread::sleep_for(std::chrono::milliseconds(10));
@@ -329,6 +358,22 @@ namespace karabo {
         const std::vector<int> tempFpga =
               m_SLS->getTemperature(slsDetectorDefs::dacIndex::TEMPERATURE_FPGA, m_positions);
         h.set("tempFpga", tempFpga);
+
+        const std::vector<unsigned int> mlvdsStatus = m_SLS->readRegister(0x40, m_positions);
+        std::vector<unsigned char> crcErrorCounter(mlvdsStatus.size(), 0);
+        std::vector<bool> crcError(mlvdsStatus.size(), false);
+        std::vector<bool> mts(mlvdsStatus.size(), false);
+
+        for (unsigned int idx = 0; idx < mlvdsStatus.size(); ++idx) {
+            const unsigned int& status = mlvdsStatus[idx];
+            crcErrorCounter[idx] = status & 0xFF; // Bits 0-7
+            crcError[idx] = (status >> 8) & 0x1;  // Bit 8
+            mts[idx] = (status >> 9) & 0x1;       // Bit 9
+        }
+
+        h.set("mlvdsStatus.crcErrorCounter", crcErrorCounter);
+        h.set("mlvdsStatus.crcError", crcError);
+        h.set("mlvdsStatus.mts", mts);
     }
 
 } /* namespace karabo */
