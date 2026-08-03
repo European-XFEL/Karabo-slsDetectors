@@ -23,6 +23,7 @@ namespace karabo {
     Gotthard2Control::Gotthard2Control(const Hash& config) : SlsControl(config) {
         KARABO_SLOT(enableCurrentSource);
         KARABO_SLOT(disableCurrentSource);
+        KARABO_SLOT(mlvdsReset);
 
 #ifdef SLS_SIMULATION
         m_detectorType = slsDetectorDefs::detectorType::GOTTHARD2;
@@ -209,6 +210,14 @@ namespace karabo {
               .expertAccess()
               .allowedStates(State::ON)
               .commit();
+
+        SLOT_ELEMENT(expected)
+              .key("mlvdsReset")
+              .displayedName("MLVDS Core Synchronous Reset")
+              .description("Activate the MLVDS core synchronous reset for 10 ms.")
+              .expertAccess()
+              .allowedStates(State::ON)
+              .commit();
     }
 
     void Gotthard2Control::enableCurrentSource() {
@@ -225,6 +234,17 @@ namespace karabo {
             m_SLS->setCurrentSource(par, m_positions); // Disable current source
             this->set("currentSourceEnabled", false);
         }
+    }
+
+    void Gotthard2Control::mlvdsReset() {
+        // Activate MLVDS core synchronous reset for 10 ms
+        const int value = 1 << 31;
+        m_SLS->writeRegister(0x40, value, false, m_positions);
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(10));
+
+        // Release reset
+        m_SLS->writeRegister(0x40, 0x00, false, m_positions);
     }
 
     void Gotthard2Control::powerOn() {

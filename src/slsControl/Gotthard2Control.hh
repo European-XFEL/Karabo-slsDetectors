@@ -31,6 +31,7 @@ namespace karabo {
        private: // Slots
         void enableCurrentSource();
         void disableCurrentSource();
+        void mlvdsReset();
 
        private: // functions
         void powerOn() override;
