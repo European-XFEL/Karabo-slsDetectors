@@ -1,21 +1,17 @@
-.. _slsDetectorSimulation:
+# The `slsDetectorSimulation` Package
 
-The slsDetectorSimulation
-=========================
-
-In this package a subset of the slsDetector package have been reimplemented,
+In this package a subset of the `slsDetector` package have been reimplemented,
 in a simulation mode.
 
 
-The Receiver Class
-------------------
+## The Receiver Class
 
 It reimplements part of the functionalities of the same class from the
 slsDetectorPackage. In order to use it, you need to include
 `slssimulation/Receiver.h` and link `libSlsSimulation.so`.
 
 The `Receiver` class runs a TCP/IP server on the port specified on start-up
-by the argument `--rx_tcpport` or `-t`.
+by the argument `--port` or `-p`.
 
 The commands known to the `Receiver` TCP/IP server are:
 
@@ -35,8 +31,7 @@ The commands known to the `Receiver` TCP/IP server are:
   options are defined in `slssimulation/sls_simulation_defs.h`.
 
 
-The Detector Class
-------------------
+## The Detector Class
 
 It reimplements part of the functionalities of the same class from the
 slsDetectorPackage. In order to use it, you need to include
