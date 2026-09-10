@@ -1,0 +1,70 @@
+---
+site_name: imageProcessor
+site_description: Collection of bound and middlelayer devices to process image data.
+site_url: https://karabodevices3.pages.xfel.eu/slsDetectors/
+docs_dir: doc
+
+theme:
+  name: material
+  palette:
+    scheme: preference
+    language: en
+  features:
+    - announce.dismiss
+    - content.tabs.link
+    - navigation.indexes
+    - navigation.top
+    - navigation.tracking
+    - navigation.instant
+    - search.highlight
+    - search.share
+    - search.suggest
+    - toc.follow
+    - toc.integrate
+  font:
+    text: Roboto
+    code: Roboto Mono
+
+repo_url: https://git.xfel.eu/karabodevices3/slsDetectors/
+
+nav:
+ - index.md
+ - deployment.md
+ - setup.md
+ - slsControl.md
+ - slsReceiver.md
+ - slsDetectorSimulation.md
+ - troubleshooting.md
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.details
+  - pymdownx.emoji
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist
+  - tables
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+plugins:
+  - search
+  - mermaid2:
+      arguments:
+        theme: 'dark'
+        themeVariables:
+          primaryColor: '#BB2528'
+          primaryTextColor: '#fff'
+          primaryBorderColor: '#7C0000'
+          lineColor: '#F8B229'
+          secondaryColor: '#006100'
+          tertiaryColor: '#fff'
