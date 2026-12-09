@@ -35,11 +35,23 @@ namespace karabo {
               .key("framesPerTrain")
               .displayedName("Frames per Train")
               .description(
-                    "How many frames will be sent to DAQ for each train."
+                    "How many frames will be sent to DAQ for each train. "
                     "If more are received from detector, they will be discarded.")
               .assignmentOptional()
               .defaultValue(1)
               .minInc(1)
+              .reconfigurable()
+              .allowedStates(State::PASSIVE)
+              .commit();
+
+        BOOL_ELEMENT(expected)
+              .key("useHwTrainId")
+              .displayedName("Use HW Train ID")
+              .description(
+                    "Set this property to 'true' to use the train ID provided by the detector (AKA 'bunch ID') for "
+                    "timestamping the data.")
+              .assignmentOptional()
+              .defaultValue(true)
               .reconfigurable()
               .allowedStates(State::PASSIVE)
               .commit();
@@ -267,10 +279,11 @@ namespace karabo {
             const unsigned short framesPerTrain = self->get<unsigned short>("framesPerTrain");
 
             karabo::data::Timestamp actualTimestamp;
-            // See https://slsdetectorgroup.github.io/devdoc/udpdetspec.html
+            // See https://slsdetectorgroup.github.io/slsDetectorPackage/10.0.0/udpheader.html
+            const bool useHwTrainId = self->get<bool>("useHwTrainId");
             const uint64_t& bunchId = detectorHeader.detSpec1;
-            if (bunchId != 0 && bunchId != 0xFFFFFFFFFFFFFFFF) {
-                // The firmware is able to provide bunchId: use it, if available.
+            if (bunchId != 0 && bunchId != 0xFFFFFFFFFFFFFFFF && useHwTrainId) {
+                // The firmware is able to provide bunchId: use it, if available (and enabled).
                 actualTimestamp = Timestamp(Epochstamp(), bunchId);
             } else {
                 actualTimestamp = self->getActualTimestamp();
